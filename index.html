@@ -605,7 +605,7 @@ select{width:100%;height:32px;font-size:13px;border:1px solid #ccc;border-radius
       <div class="tab active" onclick="switchTab('search')">検索</div>
       <div class="tab" onclick="switchTab('fav')">お気に入り</div>
     </div>
-    <div id="tab-search" style="padding-bottom:160px;">
+    <div id="tab-search" style="padding-bottom:180px;">
       <!-- エリア/駅切り替え -->
       <div class="search-mode-toggle">
         <button class="mode-btn active" onclick="switchMode('area')" id="modeArea">エリアから探す</button>
@@ -614,13 +614,12 @@ select{width:100%;height:32px;font-size:13px;border:1px solid #ccc;border-radius
       <div id="areaPanel"><div class="section-title">東京23区から選ぶ</div><div class="area-grid" id="areaGrid"></div></div>
       <div id="stationPanel" style="display:none;"><div class="section-title">路線を選んで駅を選択</div><div class="line-list" id="lineList"></div></div>
       <div class="selected-bar" id="selectedBar"><span class="selected-empty">エリア・駅を選択してください</span></div>
-      <!-- こだわり条件（折りたたみ） -->
+      <!-- こだわり条件（常時展開） -->
       <div style="border:1px solid #e0e0e0;border-radius:10px;margin-bottom:12px;overflow:hidden;">
-        <div onclick="toggleCondition()" style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:#fff;cursor:pointer;">
+        <div style="display:flex;align-items:center;padding:8px 12px;background:#fff;">
           <span style="font-size:13px;font-weight:700;color:var(--red);">こだわり条件</span>
-          <span id="conditionToggleIcon" style="font-size:14px;color:#aaa;">▼ 開く</span>
         </div>
-        <div id="conditionBody" style="display:none;padding:8px 12px;background:#fafafa;border-top:1px solid #eee;">
+        <div id="conditionBody" style="display:block;padding:8px 12px;background:#fafafa;border-top:1px solid #eee;">
           <div class="field-label">間取り（複数選択可）</div>
           <div class="madori-grid">
             <div class="madori-btn" onclick="toggleMadori(this,'1R')">1R</div>
@@ -671,9 +670,12 @@ select{width:100%;height:32px;font-size:13px;border:1px solid #ccc;border-radius
         <div class="toolbar"><span class="count" id="resultCount"></span><button class="compare-btn" id="compareBtnTop" onclick="toggleCompareMode()">比較モード</button></div>
         <div id="cardList"></div>
       </div>
-      <!-- 検索ボタン：sticky固定 -->
+      <!-- 検索ボタン：sticky固定・常時2ボタン -->
       <div class="sticky-search-btn" id="stickySearchBtn">
-        <button onclick="doSearch()">この条件で検索する</button>
+        <div style="display:flex;gap:8px;">
+          <button onclick="scrollToSearchTop()" style="flex:1;height:52px;font-size:13px;font-weight:700;background:#fff;color:var(--red);border:1.5px solid var(--red);border-radius:12px;cursor:pointer;">条件を変更</button>
+          <button onclick="doSearch()" style="flex:2;height:52px;font-size:13px;font-weight:700;background:var(--red);color:#fff;border:none;border-radius:12px;cursor:pointer;box-shadow:0 4px 16px rgba(10,171,206,.35);">この条件で検索する</button>
+        </div>
       </div>
     </div>
     <div id="tab-fav" style="display:none;"><div id="favList"><div class="fav-empty">お気に入りはまだありません</div></div></div>
@@ -2195,9 +2197,6 @@ function doSearch(){
   const wMin=document.getElementById('walkMin'),wMax=document.getElementById('walkMax');
   if(wMin&&wMax){const mn=parseInt(wMin.value),mx=parseInt(wMax.value);if(mn>0||mx<5){list=list.filter(p=>p.walk>=WALK_STEPS[mn]&&p.walk<=WALK_STEPS[mx]);}}
   document.getElementById('resultsArea').style.display='block';
-  // 検索ボタン→絞り込み＋再検索ボタンに切替
-  const sb=document.getElementById('stickySearchBtn');
-  if(sb) sb.innerHTML='<div style="display:flex;gap:8px;"><button onclick="openFilterSheet()" style="flex:1;height:52px;font-size:13px;font-weight:700;background:#fff;color:var(--red);border:1.5px solid var(--red);border-radius:12px;cursor:pointer;">条件を変更</button><button onclick="resetAndSearchDirect()" style="flex:1;height:52px;font-size:13px;font-weight:700;background:var(--red);color:#fff;border:none;border-radius:12px;cursor:pointer;">再検索</button></div>';
   renderCards(list);
 }
 function resetAndSearch(){
@@ -2497,6 +2496,14 @@ function closeFilterSheet(){
   document.getElementById('filterSheetOverlay').classList.remove('open');
   document.getElementById('filterSheet').classList.remove('open');
   document.body.style.overflow='';
+}
+function scrollToSearchTop(){
+  // 検索タブ最上部へスクロール
+  const target = document.getElementById('tab-search');
+  if(target){
+    target.scrollIntoView({behavior:'smooth', block:'start'});
+  }
+  scrollToTop();
 }
 function resetAndSearchDirect(){
   selectedItems.clear(); selectedMadori.clear(); selectedVacancy.clear(); selectedGuarantee.clear();
